@@ -22,7 +22,10 @@ và giữ nguyên tên file.
 
 ### Windows
 
-Nhấp đúp vào `run.bat` và chờ chương trình tải Python cùng thư viện ở lần đầu.
+Nhấp đúp vào `run.bat`. Script kiểm tra Python 3.10 x64 qua Python Launcher
+và PATH. Nếu chưa tìm thấy bản phù hợp, script tải Python 3.10.22. FastAPI,
+Uvicorn và các thư viện phụ thuộc được cài vào môi trường riêng tại
+`%LOCALAPPDATA%\PythonRunner\python-3.10-x64`.
 
 ### macOS
 
@@ -47,11 +50,16 @@ Script hỗ trợ Linux dùng glibc như Ubuntu, Debian và Fedora; không hỗ 
 
 ### Kiểm tra và dừng server
 
-Khi máy chủ đã chạy, mở <http://127.0.0.1:8001/health>. Kết quả cần thấy là:
+Khi máy chủ đã chạy, kiểm tra trên trang thực hành hoặc gửi yêu cầu
+`/health` với header `Origin` của trang UET. Trên Windows, chạy lệnh sau
+trong một cửa sổ Terminal khác. Trên macOS/Linux, dùng `curl` thay cho `curl.exe`.
 
-```json
-{"status":"ok"}
+```sh
+curl.exe -H "Origin: https://coding.uet.edu.vn" http://127.0.0.1:8001/health
 ```
+
+Phản hồi trả về `status: ok`, phiên bản server `2.1.0`, mã băm SHA-256
+và phiên bản Python đang chạy.
 
 Giữ cửa sổ terminal mở trong lúc thực hành. Nhấn **Ctrl+C** để dừng máy chủ.
 Những lần sau, mở lại file chạy tương ứng. Chương trình dùng lại Python và thư viện
@@ -81,7 +89,7 @@ không kèm lệnh `py`, dùng đường dẫn `python.exe` mà script hiển th
 
 Python 3.9 đã kết thúc hỗ trợ; 3.9.13 là bản cuối có bộ cài Windows chính thức.
 Xem [thông tin phát hành Python 3.9.13](https://www.python.org/downloads/release/python-3913/).
-Các file chạy server ở trên dùng Python 3.13 riêng cùng FastAPI/Uvicorn.
+`run.bat` dùng Python 3.10. `run.command` và `run.sh` dùng Python 3.13.
 
 ## Các file
 
@@ -89,21 +97,22 @@ Các file chạy server ở trên dùng Python 3.13 riêng cùng FastAPI/Uvicorn
 - `install_python39.bat`: bộ cài tự động Python 3.9 cho Windows.
 - `python_server.py`: mã nguồn máy chủ để xem hoặc chỉnh sửa.
 
-Máy chủ chạy tại `http://127.0.0.1:8001`, cung cấp API `GET /health` và `POST /run`.
+Máy chủ chạy tại `http://127.0.0.1:8001`, cung cấp API `GET /health`,
+`GET /attest` và `POST /run` cho các trang thực hành và thi của UET.
 Runtime của server được lưu theo hệ điều hành:
 
 - Windows: `%LOCALAPPDATA%\PythonRunner`.
 - macOS: `~/Library/Application Support/PythonRunner`.
 - Linux: `~/.local/share/PythonRunner`.
 
-macOS/Linux dùng Python từ dự án
+Runtime tải tự động trên Windows, macOS và Linux đến từ dự án
 [python-build-standalone của Astral](https://github.com/astral-sh/python-build-standalone).
 Các script server không cần quyền quản trị hoặc cài Python vào hệ thống.
 
 ## Tình trạng kiểm tra
 
 Đã chạy setup từ đầu và khởi động lại bằng runtime đã lưu trên Mac Apple Silicon;
-kiểm tra API, nhập dữ liệu, tiếng Việt, lỗi Python và giới hạn thời gian chạy.
-Đã kiểm tra cú pháp Bash/PowerShell và mô phỏng các nhánh Linux/Mac Intel,
-bộ cài Python 3.9 trên Windows, cập nhật PATH và xử lý lỗi tải/cài đặt.
+kiểm tra `/health`, `/run`, CORS, tiếng Việt và giới hạn thời gian chạy.
+Đã mô phỏng luồng PowerShell của `run.bat` trên macOS để kiểm tra phát hiện
+Python 3.10, tải runtime khi cần, xử lý gói tải lỗi và dùng lại môi trường.
 Chưa chạy thử trên Windows, Linux hoặc Mac Intel thực tế.
